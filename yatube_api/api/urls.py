@@ -1,20 +1,26 @@
+"""Маршруты REST API."""
+
 from django.urls import include, path
 from rest_framework.authtoken.views import obtain_auth_token
 from rest_framework.routers import DefaultRouter
 
 from .views import CommentViewSet, GroupViewSet, PostViewSet
 
-router = DefaultRouter()
+router_v1 = DefaultRouter()
 
-router.register('posts', PostViewSet, basename='posts')
-router.register('groups', GroupViewSet, basename='groups')
-router.register(
+router_v1.register('posts', PostViewSet, basename='posts')
+router_v1.register('groups', GroupViewSet, basename='groups')
+router_v1.register(
     r'posts/(?P<post_id>\d+)/comments',
     CommentViewSet,
     basename='comments',
 )
 
+urlpatterns_v1 = [
+    path('api-token-auth/', obtain_auth_token),
+    path('', include(router_v1.urls)),
+]
+
 urlpatterns = [
-    path('v1/api-token-auth/', obtain_auth_token),
-    path('v1/', include(router.urls)),
+    path('v1/', include(urlpatterns_v1)),
 ]

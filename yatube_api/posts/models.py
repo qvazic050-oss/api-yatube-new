@@ -1,46 +1,88 @@
+"""Модели публикаций, групп и комментариев."""
+
 from django.contrib.auth import get_user_model
 from django.db import models
 
 User = get_user_model()
 
 
+class AuthorContent(models.Model):
+    """Абстрактная модель текстового контента с автором."""
+
+    text = models.TextField('Текст')
+    author = models.ForeignKey(
+        User,
+        verbose_name='Автор',
+        on_delete=models.CASCADE,
+        related_name='%(class)ss',
+    )
+
+    class Meta:
+        abstract = True
+
+
 class Group(models.Model):
-    title = models.CharField(max_length=200)
-    slug = models.SlugField(unique=True)
-    description = models.TextField()
+    """Группа публикаций."""
+
+    title = models.CharField('Название', max_length=200)
+    slug = models.SlugField('Идентификатор', unique=True)
+    description = models.TextField('Описание')
+
+    class Meta:
+        verbose_name = 'Группа'
+        verbose_name_plural = 'Группы'
 
     def __str__(self):
+        """Вернуть название группы."""
         return self.title
 
 
-class Post(models.Model):
-    text = models.TextField()
+class Post(AuthorContent):
+    """Публикация пользователя."""
+
     pub_date = models.DateTimeField(
-        'Дата публикации', auto_now_add=True
-    )
-    author = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name='posts'
+        'Дата публикации',
+        auto_now_add=True,
     )
     image = models.ImageField(
-        upload_to='posts/', null=True, blank=True
-    )  # поле для картинки
+        'Изображение',
+        upload_to='posts/',
+        null=True,
+        blank=True,
+    )
     group = models.ForeignKey(
-        Group, on_delete=models.SET_NULL,
-        related_name='posts', blank=True, null=True
+        Group,
+        verbose_name='Группа',
+        on_delete=models.SET_NULL,
+        related_name='posts',
+        blank=True,
+        null=True,
     )
 
+    class Meta:
+        verbose_name = 'Публикация'
+        verbose_name_plural = 'Публикации'
+
     def __str__(self):
+        """Вернуть текст публикации."""
         return self.text
 
 
-class Comment(models.Model):
-    author = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name='comments'
-    )
+class Comment(AuthorContent):
+    """Комментарий к публикации."""
+
     post = models.ForeignKey(
-        Post, on_delete=models.CASCADE, related_name='comments'
+        Post,
+        verbose_name='Публикация',
+        on_delete=models.CASCADE,
+        related_name='comments',
     )
-    text = models.TextField()
     created = models.DateTimeField(
-        'Дата добавления', auto_now_add=True, db_index=True
+        'Дата добавления',
+        auto_now_add=True,
+        db_index=True,
     )
+
+    class Meta:
+        verbose_name = 'Комментарий'
+        verbose_name_plural = 'Комментарии'
